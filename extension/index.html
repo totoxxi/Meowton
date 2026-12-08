@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <title>Meowton</title>
+  <link rel="stylesheet" href="css/meowton.css?v=0.6.2">
+</head>
+<body>
+  <header class="toolbar">
+    <div class="brand"><svg class="brand-cat" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3.2 21.6 C2.2 18.6 2.6 14.6 4.1 12.2 L3.6 2.6 L9.3 7.4 C11.1 6.9 12.9 6.9 14.7 7.4 L20.4 2.6 L19.9 12.2 C21.4 14.6 21.8 18.6 20.8 21.6 C18.4 22.4 15.2 22.8 12 22.8 C8.8 22.8 5.6 22.4 3.2 21.6 Z M7.2 15.2 a1.55 1.9 0 1 0 3.1 0 a1.55 1.9 0 1 0 -3.1 0 Z M13.7 15.2 a1.55 1.9 0 1 0 3.1 0 a1.55 1.9 0 1 0 -3.1 0 Z M10.6 18.4 L13.4 18.4 L12 19.9 Z"/></svg>MEOWTON</div>
+    <button id="btnLoad" title="Legge i livelli selezionati (o tutti) della comp attiva">Carica comp</button>
+    <button id="btnMenu" title="Menu: File, Edit, Window, Help">☰ Menu</button>
+    <span class="sep"></span>
+    <button id="btnUndo" disabled>↶</button>
+    <button id="btnRedo" disabled>↷</button>
+    <button id="btnHelp" title="Scorciatoie da tastiera (Alt .)">?</button>
+    <button id="btnDebug" class="debug-badge hidden" title="Errori registrati: apri la Diagnostica"></button>
+    <div id="status" class="status">Apri una composizione e premi «Carica comp».</div>
+  </header>
+
+  <div id="menu" class="context-menu hidden"></div>
+
+  <main class="layout" id="layout">
+    <!-- Colonna sinistra: pannelli 1 (Bodies) e 2 (Joints) -->
+    <aside class="col left" id="colLeft">
+      <section class="panel grow" data-panel="1">
+        <div class="panel-head"><span>Bodies <span id="bodyCount"></span></span><span class="key">Alt 1</span></div>
+        <div class="panel-body flush">
+          <ul id="bodyList" class="body-list"></ul>
+        </div>
+      </section>
+      <section class="panel" data-panel="2">
+        <div class="panel-head"><span>Joints <span id="jointCount"></span></span><span class="key">Alt 2</span></div>
+        <div class="panel-body">
+          <div class="joint-add" id="jointButtons"></div>
+          <div id="jointHint" class="hint flat"></div>
+          <ul id="jointList" class="body-list joint-list"></ul>
+          <div id="jointEmpty" class="hint flat">Nessun giunto.</div>
+          <button id="btnRemoveJoint" type="button" class="small" disabled title="Remove Joint (Alt W)">Remove Joint</button>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Anteprima -->
+    <section class="col stage">
+      <div class="canvas-wrap">
+        <canvas id="preview"></canvas>
+        <button id="btnSnap" class="icon snap-btn" type="button" title="Take Scene Snapshot: salva le impostazioni attuali per confrontarle (Settings > Scene Snapshots)">📷</button>
+        <div class="tools" id="tools">
+          <button data-tool="select" class="active" title="Selection (V): seleziona e sposta i corpi">
+            <svg viewBox="0 0 16 16"><path d="M3 1.5l9.5 7-4.2.6 2.4 4.6-1.6.8-2.4-4.6L3 13z"/></svg></button>
+          <button data-tool="hand" title="Hand (H, barra spaziatrice o tasto centrale): sposta la vista">
+            <svg viewBox="0 0 16 16"><path d="M6 2.2a1 1 0 012 0V7h.5V3a1 1 0 012 0v4.5h.5V4.5a1 1 0 012 0V10c0 2.8-2 4.5-4.5 4.5S4 13 3 11.5L1.3 8.6a1 1 0 011.6-1.1L4.5 9V3.5a1 1 0 012 0z"/></svg></button>
+          <button data-tool="anchor" title="Anchor (Y): sposta i punti di aggancio dei giunti selezionati e l'ancora dei corpi AEmatic">
+            <svg viewBox="0 0 16 16"><path d="M8 1.5a2 2 0 011 3.7V7h2.5v1.5H9v4.9c1.7-.3 3-1.3 3.6-2.7l-1.1-.5 2.6-1.4.6 2.9-1-.5C12.8 13.6 10.6 15 8 15s-4.8-1.4-5.7-3.3l-1 .5.6-2.9 2.6 1.4-1.1.5c.6 1.4 1.9 2.4 3.6 2.7V8.5H4.5V7H7V5.2A2 2 0 018 1.5z"/></svg></button>
+          <button data-tool="gravity" title="Gravity (G): trascina per impostare la gravità">
+            <svg viewBox="0 0 16 16"><path d="M7.2 1h1.6v9.2l2.7-2.7 1.1 1.1L8 13.2 3.4 8.6l1.1-1.1 2.7 2.7zM3 14h10v1.5H3z"/></svg></button>
+          <button data-tool="velocity" title="Velocity (P): trascina da un corpo selezionato per impostarne la velocità (Alt+clic: seleziona)">
+            <svg viewBox="0 0 16 16"><path d="M1 7.2h9.7L7.9 4.4 9 3.3 13.7 8 9 12.7l-1.1-1.1 2.8-2.8H1zM14.5 3H16v10h-1.5z"/></svg></button>
+        </div>
+      </div>
+      <div class="timeline">
+        <button id="btnRestart" class="icon" title="Restart (Home o Invio del tastierino)">⏮</button>
+        <button id="btnPlay" class="icon play" title="Play / pausa (0)">▶</button>
+        <button id="btnStep" class="icon" title="Step: un frame avanti (1 o Pag giù)">⏭</button>
+        <button id="btnLoop" class="icon" title="Loop (2)">⟲</button>
+        <span id="frameLabel" class="frame-label">—</span>
+        <input id="timeline" type="range" min="0" max="0" value="0" disabled>
+        <span class="zoom">
+          <button id="btnZoomOut" class="icon" title="Riduci">−</button>
+          <input id="zoomSlider" type="range" min="-3.3" max="4.3" step="0.01" value="0" title="Zoom (rotella del mouse)">
+          <button id="btnZoomIn" class="icon" title="Ingrandisci">+</button>
+          <span id="zoomLabel" class="zoom-label">100%</span>
+          <button id="btnFit" class="small" title="Best Fit: adatta la scena alla vista (Z ripristina pan e zoom)">Best Fit</button>
+          <button id="btnView" class="icon" title="View Options: Shapes, Mesh, Bounding Box, Local Axes, Joints, Comp Bounds">👁</button>
+        </span>
+        <span class="walls" title="Comp Walls">
+          <button id="wall_bottom" class="icon wall" title="Comp Wall: Bottom"><svg viewBox="0 0 16 16"><path d="M2 3h1.5v8h9V3H14v9.5H2z"/></svg></button>
+          <button id="wall_top" class="icon wall" title="Comp Wall: Top"><svg viewBox="0 0 16 16"><path d="M2 3.5h12V13h-1.5V5h-9v8H2z"/></svg></button>
+          <button id="wall_left" class="icon wall" title="Comp Wall: Left"><svg viewBox="0 0 16 16"><path d="M3.5 2H13v1.5H5v9h8V14H3.5z"/></svg></button>
+          <button id="wall_right" class="icon wall" title="Comp Wall: Right"><svg viewBox="0 0 16 16"><path d="M3 2h9.5v12H3v-1.5h8v-9H3z"/></svg></button>
+          <button id="btnWallSettings" class="icon" title="Comp Wall Settings">⚙</button>
+          <input id="bgColor" type="color" class="bg-swatch" title="Background Color: colore di sfondo dell'anteprima">
+        </span>
+        <div id="progress" class="progress"><div></div></div>
+      </div>
+    </section>
+
+    <!-- Colonna destra: pannelli 4, 5, 3, 6, 7, 8 -->
+    <aside class="col right" id="colRight">
+      <section class="panel" data-panel="4">
+        <div class="panel-head"><span>Body Properties</span><span class="key">Alt 4</span></div>
+        <div class="panel-body">
+          <div id="bodyEmpty" class="hint flat">Seleziona uno o più corpi.</div>
+          <div id="bodyTabs" class="tabs hidden"><button type="button" data-tab="general">General</button><button type="button" data-tab="advanced">Advanced</button></div>
+          <form id="bodyForm" class="form hidden"></form>
+        </div>
+      </section>
+      <section class="panel kf-panel hidden" id="kfPanel">
+        <div class="panel-head"><span id="kfTitle">Keyframes</span><button id="kfClose" class="icon" type="button" title="Chiudi">✕</button></div>
+        <div class="panel-body">
+          <canvas id="kfGraph" class="kf-graph"></canvas>
+          <div class="kf-tools">
+            <button id="kfAdd" type="button" class="icon" title="Add: keyframe al frame attuale">+</button>
+            <button id="kfRemove" type="button" class="icon" title="Remove: toglie i keyframe selezionati">−</button>
+            <button id="kfRemoveAll" type="button" class="icon" title="Remove All: toglie tutti i keyframe">×</button>
+            <span class="kf-loop-label">Loop Type</span><span id="kfLoop" class="kf-loop"></span>
+          </div>
+          <div id="kfTable" class="kf-table"></div>
+        </div>
+      </section>
+      <section class="panel" data-panel="5">
+        <div class="panel-head"><span>Joint Properties</span><span class="key">Alt 5</span></div>
+        <div class="panel-body">
+          <div id="jointFormEmpty" class="hint flat">Seleziona un giunto.</div>
+          <form id="jointForm" class="form hidden"></form>
+        </div>
+      </section>
+      <section class="panel" data-panel="3">
+        <div class="panel-head"><span>Global Properties</span><span class="key">Alt 3</span></div>
+        <div class="panel-body">
+          <form id="globalForm" class="form"></form>
+          <button id="btnReset" type="button" class="small">Ripristina valori predefiniti</button>
+        </div>
+      </section>
+      <section class="panel" data-panel="6">
+        <div class="panel-head"><span>Export</span><span class="key">Alt 6</span></div>
+        <div class="panel-body">
+          <form id="exportForm" class="form"></form>
+          <button id="btnBake" class="accent wide" disabled title="Simula e scrive i keyframe nell'intervallo di frame scelto">Render</button>
+        </div>
+      </section>
+      <section class="panel collapsed" data-panel="7">
+        <div class="panel-head"><span>Info</span><span class="key">Alt 7</span></div>
+        <div class="panel-body"><div id="info" class="info"></div></div>
+      </section>
+      <section class="panel collapsed" data-panel="8">
+        <div class="panel-head"><span>Actions History</span><span class="key">Alt 8</span></div>
+        <div class="panel-body flush"><ul id="historyList" class="body-list history-list"></ul></div>
+      </section>
+      <section class="panel settings-panel" id="settingsPanel">
+        <div class="panel-head"><span>Settings</span></div>
+        <div class="panel-body">
+          <div class="set-row"><button id="setLoad" type="button">Load…</button><button id="setSave" type="button">Save…</button></div>
+          <label class="set-check"><input type="checkbox" id="setAutoLoad"> Auto Load</label>
+          <label class="set-check"><input type="checkbox" id="setAutoSave"> Auto Save</label>
+          <label class="set-check"><input type="checkbox" id="setShapesSep"> Show Shapes Separation At Startup</label>
+          <div class="set-title">Scene Snapshots</div>
+          <ul id="snapList" class="body-list snap-list" tabindex="0"></ul>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- Cattura della tastiera: dentro After Effects il pannello riceve tutti i tasti solo quando un campo di testo ha il focus -->
+  <input id="keyCatcher" type="text" autocomplete="off" tabindex="-1" aria-hidden="true">
+
+  <div id="contextMenu" class="context-menu hidden"></div>
+  <div id="viewMenu" class="context-menu view-menu hidden"></div>
+
+  <div id="helpDialog" class="dialog hidden">
+    <div class="dialog-box">
+      <div class="dialog-title"><span id="helpTitle">Scorciatoie da tastiera</span> <button id="btnHelpClose" class="icon">✕</button></div>
+      <div id="helpBody" class="dialog-body"></div>
+    </div>
+  </div>
+
+  <div id="randDialog" class="dialog hidden">
+    <div class="dialog-box narrow">
+      <div class="dialog-title">Randomizer <button id="btnRandClose" class="icon">✕</button></div>
+      <div class="dialog-body">
+        <div id="randBody"></div>
+        <div id="randTarget" class="hint flat"></div>
+      </div>
+      <div class="dialog-foot">
+        <button id="btnRandCancel" type="button">Cancel</button>
+        <button id="btnRandApply" type="button" class="primary">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="debugDialog" class="dialog hidden">
+    <div class="dialog-box wide">
+      <div class="dialog-title">Diagnostica <button id="btnDebugClose" class="icon">✕</button></div>
+      <div class="dialog-body">
+        <h4>Versioni</h4><div id="dbgVersions"></div>
+        <h4>Ambiente</h4><div id="dbgEnv"></div>
+        <h4>Autotest</h4><div id="dbgTests" class="hint flat">Premi «Esegui autotest» per controllare il motore fisico.</div>
+        <h4>Registro <label class="dbg-filter"><input type="checkbox" id="dbgOnlyErrors"> solo errori e avvisi</label></h4>
+        <div id="dbgLog" class="dbg-log"></div>
+      </div>
+      <div class="dialog-foot">
+        <label class="dbg-toggle" style="margin-right:auto"><input type="checkbox" id="dbgMode"> Modalità debug (registra ogni chiamata ad After Effects e ogni simulazione)</label>
+        <button id="btnDbgTest" type="button">Esegui autotest</button>
+        <button id="btnDbgClear" type="button">Svuota registro</button>
+        <button id="btnDbgCopy" type="button">Copia report</button>
+        <button id="btnDbgSave" type="button" class="primary">Salva report…</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="grenadeDialog" class="dialog hidden">
+    <div class="dialog-box narrow">
+      <div class="dialog-title">Grenade Settings <button id="btnGrenClose" class="icon">✕</button></div>
+      <div class="dialog-body">
+        <div class="kf-tools">
+          <button id="grenAdd" type="button" class="icon" title="Aggiungi uno scoppio al frame attuale">+</button>
+          <button id="grenRemove" type="button" class="icon" title="Togli gli scoppi selezionati">−</button>
+          <button id="grenRemoveAll" type="button" class="icon" title="Togli tutti gli scoppi">×</button>
+        </div>
+        <div id="grenTable" class="kf-table"></div>
+        <div class="rand-grid" style="margin-top:10px"><span class="l">Number of Rays:</span><span id="grenRays"></span><span></span></div>
+      </div>
+      <div class="dialog-foot">
+        <button id="btnGrenCancel" type="button">Cancel</button>
+        <button id="btnGrenOk" type="button" class="primary">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="samplesDialog" class="dialog hidden">
+    <div class="dialog-box">
+      <div class="dialog-title">Samples Browser <button id="btnSampleClose" class="icon">✕</button></div>
+      <div class="dialog-body"><ul id="sampleList" class="sample-list"></ul>
+        <div class="hint flat">Aprire un esempio sostituisce la scena attuale: salva prima le impostazioni con Save se ti servono.</div></div>
+      <div class="dialog-foot">
+        <button id="btnSampleReload" type="button" style="margin-right:auto">Reload Initial Scene</button>
+        <button id="btnSampleOpen" type="button" class="primary">Open</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="sepDialog" class="dialog hidden">
+    <div class="dialog-box narrow">
+      <div class="dialog-title">Shapes Separation</div>
+      <div class="dialog-body">
+        <div class="hint flat">Questi livelli hanno più maschere o più gruppi di forme. Separare ogni forma in un livello di After Effects (un corpo per forma)? Se non separi, la forma composta resta un solo corpo.</div>
+        <ul id="sepList" class="sep-list"></ul>
+      </div>
+      <div class="dialog-foot">
+        <button id="btnSepNo" type="button">Don't Separate</button>
+        <button id="btnSepYes" type="button" class="primary">Separate</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="valDialog" class="dialog hidden">
+    <div class="dialog-box narrow">
+      <div class="dialog-title"><span id="valTitle">Set</span> <button id="btnValClose" class="icon">✕</button></div>
+      <div class="dialog-body"><div id="valBody" class="rand-grid"></div></div>
+      <div class="dialog-foot">
+        <button id="btnValCancel" type="button">Cancel</button>
+        <button id="btnValOk" type="button" class="primary">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="wallDialog" class="dialog hidden">
+    <div class="dialog-box wide">
+      <div class="dialog-title">Comp Wall Settings <button id="btnWallClose" class="icon">✕</button></div>
+      <div class="dialog-body"><div id="wallTable" class="wall-table"></div></div>
+      <div class="dialog-foot">
+        <button id="btnWallReset" type="button" style="margin-right:auto">Reset</button>
+        <button id="btnWallCancel" type="button">Cancel</button>
+        <button id="btnWallOk" type="button" class="primary">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="prefsDialog" class="dialog hidden">
+    <div class="dialog-box">
+      <div class="dialog-title">Preferenze <button id="btnPrefsClose" class="icon">✕</button></div>
+      <div class="dialog-body"><form id="prefsForm" class="form"></form></div>
+      <div class="dialog-foot">
+        <button id="btnPrefsReset" type="button">Valori predefiniti</button>
+        <button id="btnPrefsOk" type="button" class="primary">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ?v= impedisce alla cache di After Effects di usare file di una versione precedente -->
+  <script src="js/lib/CSInterface.js?v=0.6.2"></script>
+  <script src="js/debug.js?v=0.6.2"></script>
+  <script src="js/lib/planck.min.js?v=0.6.2"></script>
+  <script src="js/scene.js?v=0.6.2"></script>
+  <script src="js/simulator.js?v=0.6.2"></script>
+  <script src="js/preview.js?v=0.6.2"></script>
+  <script src="js/samples.js?v=0.6.2"></script>
+  <script src="js/bridge.js?v=0.6.2"></script>
+  <script src="js/main.js?v=0.6.2"></script>
+</body>
+</html>
