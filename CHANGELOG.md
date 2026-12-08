@@ -10,6 +10,27 @@ Per ogni versione:
 
 ---
 
+## 0.7.0 — 8 dicembre 2026
+**Nuovo**
+- **Motore fisico in C++.** La simulazione gira su Box2D 2.4.1 compilato in WebAssembly, al posto di planck.js (JavaScript). Con la stessa scena la simulazione è circa 4,5 volte più veloce: 200 corpi per 250 frame in 0,26 s invece di 1,2 s, 600 corpi in 2,0 s invece di 9,0 s (misurato in Chrome, non ancora in After Effects).
+- Se il motore C++ non parte (per esempio in una versione molto vecchia di After Effects), Meowton usa planck.js come prima e lo dice nella Diagnostica.
+- Il codice del motore e lo script per ricompilarlo sono in `src/engine/`.
+- Due autotest nuovi: motore C++ caricato e prova di caduta del motore attivo (16 in tutto).
+
+**Cambiato**
+- La Diagnostica mostra quale motore è attivo (Ambiente) e controlla anche la versione di `engine.js`.
+- Collision Tolerance, giunti, contatti, muri One-Sided, magneti, acqua e Grenade usano lo stesso motore, con gli stessi valori di prima.
+- Gli script di installazione per Mac e Windows attivano la modalità debug anche per CEP 14.
+- Il codice della scena che controlla i contatti dei muri One-Sided ora si registra solo se c'è almeno un muro One-Sided (la simulazione è più leggera).
+
+**Da sapere**
+- I numeri sono in virgola mobile a 32 bit, come in Box2D nativo, mentre planck.js usava 64 bit. Su scene con tanti corpi che si urtano le traiettorie possono divergere di poco rispetto alla 0.6.2, ma restano fisicamente giuste.
+- Sui limiti di Piston e Pivot il nuovo motore si ferma più vicino al limite impostato: 0,000 m contro 0,005 m su un Piston, 0,2° contro 1,4° su un Pivot (prove su scene semplici). Va confrontato con Newton.
+- Chi aggiorna: chiudi e riapri il pannello. Se qualcuno non riesce a caricarlo, la Diagnostica dice quale motore è attivo.
+
+**Prove**
+- Browser (Chrome): 16 autotest ✅ con il motore C++ · 16 autotest ✅ con il motore di riserva · After Effects su Mac: 🟡 · Windows: 🟡
+
 ## 0.6.2 — 7 dicembre 2026
 **Cambiato**
 - Nome definitivo **Meowton**.

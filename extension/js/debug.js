@@ -2,7 +2,7 @@
    Si carica per primo, così registra anche gli errori degli altri file. */
 (function (N) {
   'use strict';
-  (N.MODULES = N.MODULES || {})['debug.js'] = '0.6.2';   // controllato dalla Diagnostica
+  (N.MODULES = N.MODULES || {})['debug.js'] = '0.7.0';   // controllato dalla Diagnostica
 
   var LOG = [], MAX = 500, listeners = [];
   var enabled = false;
@@ -53,7 +53,7 @@
 
     /* Versioni: ogni file del pannello registra la sua; devono coincidere tra loro, con il manifest e con host.jsx. */
     versions: function () {
-      var expected = N.VERSION, files = ['debug.js', 'scene.js', 'simulator.js', 'preview.js', 'samples.js', 'bridge.js', 'main.js'];
+      var expected = N.VERSION, files = ['debug.js', 'engine.js', 'scene.js', 'simulator.js', 'preview.js', 'samples.js', 'bridge.js', 'main.js'];
       var rows = files.map(function (f) {
         var v = N.MODULES[f];
         return { name: f, version: v || 'non caricato', ok: v === expected };
@@ -85,8 +85,14 @@
         return sc;
       };
       var tests = [
-        { name: 'Motore fisico (planck.js) caricato', run: function () {
-          return Promise.resolve({ ok: typeof planck !== 'undefined' && !!planck.World, detail: typeof planck !== 'undefined' ? 'ok' : 'planck non trovato' });
+        { name: 'Motore fisico caricato (C++ WebAssembly, oppure planck.js di riserva)', run: function () {
+          return N.engineReady.then(function () {
+            var wasm = !!(N.P && N.P._wasm);
+            return { ok: typeof planck !== 'undefined' && !!N.P && !!N.P.World, detail: N.engineName + (wasm ? '' : (N.engineError ? ' — motore C++ non partito: ' + N.engineError : '')) };
+          });
+        } },
+        { name: 'Motore attivo: una scatola cade e si appoggia sul piano', run: function () {
+          return N.engineReady.then(function () { var t = N.engineSelfTest(); return { ok: t.ok, detail: 'y = ' + t.y.toFixed(3) + ' (atteso 9.000)' }; });
         } },
         { name: 'Caduta libera: 1 s con gravità 10 = 500 px', run: function () {
           var sc = scene([L(1, 500, 100, 20, 20)]);

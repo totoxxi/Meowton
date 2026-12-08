@@ -1,7 +1,7 @@
 # Meowton — Obiettivi e stato del lavoro
 
 Cosa deve fare Meowton, a che punto è ogni funzione e cosa manca per arrivare alla versione 1.0.
-Aggiornato alla versione **0.6.2** (7 dicembre 2026). Cosa è cambiato versione per versione è in `../CHANGELOG.md`.
+Aggiornato alla versione **0.7.0** (8 dicembre 2026). Cosa è cambiato versione per versione è in `../CHANGELOG.md`.
 
 ---
 
@@ -17,11 +17,11 @@ Meowton è un'**estensione CEP**: un pannello che si apre da **Finestra → Este
 | Parte | Tecnologia | Cosa fa |
 |---|---|---|
 | Pannello | HTML, CSS, JavaScript (`extension/index.html`, `css/`, `js/`) | Liste, proprietà, anteprima, timeline, finestre |
-| Motore fisico | planck.js, cioè Box2D in JavaScript (licenza MIT) | Calcola la simulazione |
+| Motore fisico | Box2D 2.4.1 in C++ compilato in WebAssembly (`src/engine/`, licenza MIT). Se non parte: planck.js (JavaScript, licenza MIT) | Calcola la simulazione |
 | Parte dentro After Effects | ExtendScript (`extension/jsx/host.jsx`) | Legge i livelli, scrive i keyframe, crea comp e livelli |
 
-Il codice è lo stesso su Mac e Windows; cambia solo lo script di installazione.
-Newton invece è un plugin nativo in C++. Per chi lo usa la differenza è minima: anche Newton apre una finestra, simula e scrive il risultato in keyframe.
+Il codice è lo stesso su Mac e Windows; cambia solo lo script di installazione. Il WebAssembly è identico sui due sistemi.
+Newton è un plugin nativo in C++. Meowton ha il motore in C++ (in WebAssembly, dentro il pannello); la scrittura dei keyframe resta in ExtendScript. Un plugin nativo vero (.aex e .plugin) è un passo facoltativo, da valutare dopo le misure in After Effects.
 
 ## 3. Funzioni di Newton 4 e stato in Meowton
 
@@ -123,7 +123,8 @@ L'ultima prova in After Effects risale al 26 novembre 2026, con la versione 0.3.
 ### 3.9 Strumenti in più rispetto a Newton
 | Funzione | Stato |
 |---|---|
-| Diagnostica: versioni dei file, ambiente, 14 autotest, registro, report | 🟡 |
+| Diagnostica: versioni dei file, ambiente (con il motore attivo), 16 autotest, registro, report | 🟡 |
+| Motore fisico in C++ (Box2D 2.4.1 in WebAssembly), con planck.js di riserva | 🟡 |
 | Randomizer → In Point: sposta gli in-point dei livelli (nel tutorial di Newton serve lo script Rift) | 🟡 |
 | Forma semplificata a scelta (Rettangolo o Cerchio) | ✅ |
 
@@ -148,6 +149,7 @@ La guida di Newton non le spiega. Le ho decise io, e vanno controllate con Newto
 - Un portale lascia passare i corpi che non sono Teleportable.
 - Teleport Destination dei muri: nel video si vede solo Looping World; From Body è dedotto dalla guida.
 - Lo slider «Contacts» prende come valore il numero progressivo del contatto.
+- Versione di Box2D: Meowton usa la 2.4.1; non so quale usi Newton. Il motore C++ lavora a 32 bit come Box2D nativo. Sui limiti di Piston e Pivot si ferma più vicino al valore impostato di planck.js (0,000 m contro 0,005 m; 0,2° contro 1,4°). Va confrontato con Newton su una scena con limiti.
 - Il null «Gravity» creato da Apply è un livello guida.
 - I livelli creati da Separating Shapes si chiamano «nome 1», «nome 2»…
 - Auto Save scrive file XML di Meowton. I file .nwt di Newton si possono aprire ma non scrivere.
@@ -161,10 +163,11 @@ La guida di Newton non le spiega. Le ho decise io, e vanno controllate con Newto
 - **Chiusura:** ⌘/Ctrl Alt Q di Newton non chiude il pannello, perché su macOS la chiusura via codice lo faceva riaprire invisibile.
 - **Firma:** il plugin non è firmato. Lo script di installazione attiva la modalità debug di CEP. Per distribuirlo come pacchetto .zxp va firmato con ZXPSignCmd.
 - **Windows:** lo script esiste ma non è ancora stato provato su un PC Windows.
-- **Prestazioni:** planck.js regge centinaia di corpi. Se servirà di più si valuterà Box2D v3 in WebAssembly.
+- **Prestazioni:** il motore C++ è circa 4,5 volte più veloce di planck.js nelle prove in Chrome (600 corpi, 250 frame: 2,0 s). I tempi dentro After Effects, compresa la scrittura dei keyframe, vanno ancora misurati.
 
 ## 7. Strada verso la versione 1.0
-1. Provare la 0.6.x in After Effects con `PROVE.md`, su Mac. Ogni correzione è una versione 0.6.x.
+0. **0.7.0 — motore C++ in WebAssembly:** 🟡 nel codice, provato in Chrome (16 autotest). Da provare in After Effects.
+1. Provare la 0.7.x in After Effects con `PROVE.md`, su Mac. Ogni correzione è una versione 0.7.x.
 2. Confrontare con Newton le scelte della sezione 5 e correggere quelle diverse.
 3. Aggiungere le funzioni ⬜:
    - contorno dall'alpha;

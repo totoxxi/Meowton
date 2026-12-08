@@ -3,7 +3,7 @@
    Dentro After Effects la comp viene creata davvero; nel browser diventa una scena demo. */
 (function (N) {
   'use strict';
-  (N.MODULES = N.MODULES || {})['samples.js'] = '0.6.2';   // controllato dalla Diagnostica
+  (N.MODULES = N.MODULES || {})['samples.js'] = '0.7.0';   // controllato dalla Diagnostica
 
   var COLORS = [[0.95, 0.42, 0.29], [0.98, 0.78, 0.25], [0.36, 0.78, 0.46], [0.3, 0.72, 0.95], [0.93, 0.36, 0.55], [0.74, 0.5, 0.95]];
   function rnd(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }

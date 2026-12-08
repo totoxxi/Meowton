@@ -1,6 +1,6 @@
 # Meowton — Guida d'uso
 
-Cosa fa Meowton oggi, versione **0.6.2**: interfaccia, funzioni, comandi e Diagnostica.
+Cosa fa Meowton oggi, versione **0.7.0**: interfaccia, funzioni, comandi e Diagnostica.
 Cosa deve ancora fare e cosa va confrontato con Newton 4 è in `OBIETTIVI.md`; le prove da fare a mano sono in `PROVE.md`.
 
 ## Indice
@@ -235,23 +235,24 @@ L'elenco completo è nel pannello: pulsante **?** oppure **Alt .**
 ## 5. Debug e Diagnostica
 - **Aprire la Diagnostica:** ☰ → Help → **Diagnostica…**. Se c'è un errore, si apre anche dal pulsante rosso ⚠.
 - **Cosa mostra:**
-  - **Versioni:** ogni file del pannello, `manifest.xml` e `host.jsx` con ✓ o ✕. Devono essere tutti 0.6.2. Se `host.jsx` è diverso, riavvia After Effects.
-  - **Ambiente:** After Effects, sistema, progetto, comp attiva, scena caricata, ultima simulazione.
-  - **Esegui autotest:** 14 prove del motore. Devono risultare tutte ✓.
-    1. motore caricato;
-    2. caduta libera;
-    3. muro;
-    4. Collision Group;
-    5. giunto Distance;
-    6. in-point;
-    7. portale;
-    8. keyframe dall'in-point;
-    9. forma concava;
-    10. keyframe di Gravity Scale;
-    11. Waterlike;
-    12. Grenade;
-    13. Triggermatic;
-    14. salvataggio e caricamento.
+  - **Versioni:** ogni file del pannello, `manifest.xml` e `host.jsx` con ✓ o ✕. Devono essere tutti 0.7.0. Se `host.jsx` è diverso, riavvia After Effects.
+  - **Ambiente:** After Effects, sistema, **motore fisico attivo** («Box2D C++ (WebAssembly)» oppure «planck.js (JavaScript)», con il motivo se il C++ non è partito), progetto, comp attiva, scena caricata, ultima simulazione.
+  - **Esegui autotest:** 16 prove del motore. Devono risultare tutte ✓.
+    1. motore caricato (C++ o di riserva);
+    2. caduta e appoggio di una scatola con il motore attivo;
+    3. caduta libera;
+    4. muro;
+    5. Collision Group;
+    6. giunto Distance;
+    7. in-point;
+    8. portale;
+    9. keyframe dall'in-point;
+    10. forma concava;
+    11. keyframe di Gravity Scale;
+    12. Waterlike;
+    13. Grenade;
+    14. Triggermatic;
+    15. salvataggio e caricamento.
   - **Registro:** errori del pannello, errori di After Effects e avvisi.
 - **Modalità debug:** registra anche ogni chiamata ad After Effects, con i tempi, e ogni simulazione.
 - **Report:** **Copia report** e **Salva report…** producono un file di testo con tutto, da allegare quando qualcosa non va.

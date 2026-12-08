@@ -1,7 +1,7 @@
 /* Meowton — interfaccia del pannello. Comandi, pannelli e scorciatoie seguono quelli di Newton. */
 (function (N) {
   'use strict';
-  (N.MODULES = N.MODULES || {})['main.js'] = '0.6.2';   // controllato dalla Diagnostica
+  (N.MODULES = N.MODULES || {})['main.js'] = '0.7.0';   // controllato dalla Diagnostica
 
   var $ = function (id) { return document.getElementById(id); };
   var IS_MAC = /Mac/i.test(navigator.platform || navigator.userAgent);
@@ -2592,7 +2592,7 @@
   }
   function envRows() {
     var rows = [['Pannello', 'Meowton ' + N.VERSION], ['Ambiente', N.Bridge.inHost ? 'dentro After Effects (CEP)' : 'browser (scena demo)'],
-      ['Browser del pannello', navigator.userAgent.replace(/^.*?(Chrome\/[\d.]+).*$/, '$1')], ['Motore fisico', typeof planck !== 'undefined' ? 'planck.js' : 'NON CARICATO']];
+      ['Browser del pannello', navigator.userAgent.replace(/^.*?(Chrome\/[\d.]+).*$/, '$1')], ['Motore fisico', N.P ? N.engineName + (N.engineError ? ' — motore C++ non partito: ' + N.engineError : '') : 'NON CARICATO']];
     if (hostInfo && !hostInfo.error) rows.push(['After Effects', hostInfo.ae + ' (build ' + hostInfo.build + ')'], ['Sistema', hostInfo.os], ['Progetto', hostInfo.project], ['Comp attiva', hostInfo.activeComp]);
     if (state.scene) {
       var sc = state.scene, c = sc.comp;

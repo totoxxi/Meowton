@@ -27,7 +27,7 @@ ln -s "$SRC" "$DEST"
 echo "Collegamento creato: $DEST"
 
 # Modalità debug CEP (After Effects 2020 → versioni attuali)
-for v in 9 10 11 12 13; do
+for v in 9 10 11 12 13 14; do
   defaults write "com.adobe.CSXS.$v" PlayerDebugMode 1
 done
 echo "Modalità debug CEP attivata."

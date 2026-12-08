@@ -2,7 +2,7 @@
 
 <img src="extension/icons/meowton_icon_512.png" width="96" alt="Icona di Meowton: testa di gattino">
 
-Plugin di fisica 2D per After Effects, su macOS e Windows. **Versione 0.6.2.**
+Plugin di fisica 2D per After Effects, su macOS e Windows. **Versione 0.7.0.**
 
 Meowton riproduce **Newton 4** di Motion Boutique, con tutte le sue funzioni, e dopo la versione 1.0 ne aggiungerà di nuove. Il nome è Newton con il «meow» dei gattini: resta il legame con la fisica, e il gattino è l'icona.
 
@@ -23,10 +23,11 @@ Meowton/
 │   ├── GUIDA.md      cosa fa Meowton: interfaccia, funzioni, comandi, Diagnostica
 │   ├── OBIETTIVI.md  cosa deve fare, a che punto è ogni funzione, strada verso la 1.0
 │   └── PROVE.md      prove da fare a mano in After Effects, e come segnalare un problema
+├── src/engine/       il motore fisico in C++ (sorgente) e lo script per compilarlo
 └── extension/        il plugin (codice del pannello)
     ├── CSXS/manifest.xml   registrazione in After Effects e versione
     ├── index.html, css/    interfaccia
-    ├── js/                 pannello e motore fisico
+    ├── js/                 pannello e motore fisico (js/lib/meowton_engine.js è il motore C++ già compilato)
     ├── jsx/host.jsx        la parte che lavora dentro After Effects
     └── icons/              icona del gattino
 ```
@@ -50,13 +51,18 @@ Manda tutta la cartella `Meowton`. Chi la riceve:
 2. lancia lo script di `install/`;
 3. segue `docs/PROVE.md` per provarlo.
 
+## Il motore fisico
+La simulazione usa **Box2D 2.4.1 scritto in C++ e compilato in WebAssembly**, lo stesso tipo di motore di Newton. È un solo file, `extension/js/lib/meowton_engine.js`, uguale su Mac e Windows: non serve nessuna installazione in più. Se il file non si carica, Meowton usa planck.js e la Diagnostica lo segnala.
+
+Per ricompilarlo (serve solo a chi modifica il motore): installa Emscripten, poi `bash src/engine/build.sh`. Lo script scarica Box2D, applica la modifica sulla tolleranza e rigenera il file.
+
 ## Numeri di versione
 Meowton usa tre numeri, **A.B.C** (il sistema si chiama «versionamento semantico»):
 
 | Numero | Quando cambia | Esempio |
 |---|---|---|
-| **C**, il terzo | Correzioni e piccoli ritocchi, nessuna funzione nuova | 0.6.1 → 0.6.2 |
-| **B**, quello centrale | Funzioni nuove. Il terzo torna a 0 | 0.6.2 → 0.7.0 |
+| **C**, il terzo | Correzioni e piccoli ritocchi, nessuna funzione nuova | 0.7.0 → 0.7.1 |
+| **B**, quello centrale | Funzioni nuove. Il terzo torna a 0 | 0.7.1 → 0.8.0 |
 | **A**, il primo | Cambi grandi. Il secondo e il terzo tornano a 0 | 0.9.3 → 1.0.0 |
 
 - Finché il primo numero è **0**, il plugin è in sviluppo. Dalla 0.9.x è in **Beta**: tutte le funzioni ci sono, si correggono gli errori.
@@ -69,7 +75,7 @@ Il numero va cambiato in tutti questi punti insieme. La Diagnostica controlla ch
 1. `VERSION`.
 2. `extension/CSXS/manifest.xml`: `ExtensionBundleVersion` e `Version`.
 3. `extension/js/scene.js`: `N.VERSION`.
-4. La riga `N.MODULES` all'inizio di ogni file in `extension/js/`.
+4. La riga `N.MODULES` all'inizio di ogni file in `extension/js/` (compreso `engine.js`).
 5. `extension/jsx/host.jsx`: `Meowton.VERSION`.
 6. `extension/index.html`: i `?v=` dei fogli di stile e degli script.
 7. `CHANGELOG.md`: una voce nuova in cima.

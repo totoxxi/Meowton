@@ -1,7 +1,7 @@
 /* Meowton — anteprima su canvas (con pan e zoom) */
 (function (N) {
   'use strict';
-  (N.MODULES = N.MODULES || {})['preview.js'] = '0.6.2';   // controllato dalla Diagnostica
+  (N.MODULES = N.MODULES || {})['preview.js'] = '0.7.0';   // controllato dalla Diagnostica
 
   var DEG = Math.PI / 180;
   N.PREVIEW_INSET = 44; // larghezza della barra degli strumenti (px)

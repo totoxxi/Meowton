@@ -1,6 +1,6 @@
 # Meowton — Prove manuali
 
-Checklist per provare Meowton 0.6.2 in After Effects, da fare dopo ogni versione nuova. Come si usano le funzioni è spiegato in `GUIDA.md`.
+Checklist per provare Meowton 0.7.0 in After Effects, da fare dopo ogni versione nuova. Come si usano le funzioni è spiegato in `GUIDA.md`.
 
 Chiunque può seguirla, senza conoscere il codice. Ogni prova dice cosa fare e cosa deve succedere. Segna ✓ se va e ✕ se non va; per ogni ✕ annota cosa è successo e salva il report della Diagnostica (ultima sezione).
 
@@ -13,9 +13,9 @@ Chiunque può seguirla, senza conoscere il codice. Ogni prova dice cosa fare e c
 ### A. Installazione e Diagnostica
 | # | Cosa fare | Cosa deve succedere |
 |---|---|---|
-| A1 | ☰ → Help → Diagnostica… | Sezione Versioni: tutte le righe 0.6.2 con ✓, `host.jsx` compreso |
-| A2 | Esegui autotest | 14 prove ✓ |
-| A3 | Guarda la sezione Ambiente | Compaiono la versione di After Effects, il sistema e il nome del progetto |
+| A1 | ☰ → Help → Diagnostica… | Sezione Versioni: tutte le righe 0.7.0 con ✓, `host.jsx` compreso |
+| A2 | Esegui autotest | 16 prove ✓ (la seconda dice il motore: «Box2D C++ (WebAssembly)») |
+| A3 | Guarda la sezione Ambiente | Compaiono la versione di After Effects, il sistema, il nome del progetto e **Motore fisico: Box2D C++ (WebAssembly)**. Se c'è scritto planck.js, copia il motivo che compare e mandalo |
 | A4 | Chiudi la Diagnostica | Il pulsante rosso ⚠ non c'è (nessun errore) |
 | A5 | Finestra → Estensioni | C'è la voce «Meowton»; quando il pannello è agganciato, l'icona è il gattino |
 
@@ -132,6 +132,15 @@ Crea una comp 1920×1080 con questi livelli:
 | L5 | Barra spaziatrice premuta e rilasciata | Start/Pause; tenuta premuta = strumento Hand |
 | L6 | Info (Alt 7) durante il Play | Bodies, Polygons, Contacts cambiano |
 | L7 | Undo / Redo e Actions History | Le azioni si annullano e si ripetono |
+
+### M. Motore fisico C++ (novità della 0.7.0)
+| # | Cosa fare | Cosa deve succedere |
+|---|---|---|
+| M1 | Samples Browser → Popcorn, Play, poi Export → Render. Guarda nella Diagnostica (Modalità debug accesa) i tempi della simulazione | Il Popcorn si comporta come nella 0.6.2 (le pillole entrano e si spingono via). Il tempo della simulazione è scritto nel registro: annotalo |
+| M2 | Samples Browser → l'esempio più pesante (Soft body o Catena), Play | Si muove in modo fluido, senza scatti e senza errori nella Diagnostica |
+| M3 | Un corpo con un giunto Piston con limiti, o Pivot con limiti, spinto contro il limite | Si ferma al limite impostato (al massimo 1 px oltre) |
+| M4 | Comp Wall Settings → Bottom con **One-Sided Wall** acceso. Un corpo parte da sotto la comp | Attraversa il muro dal basso verso l'alto e poi non ricade fuori |
+| M5 | Diagnostica → sezione Ambiente | «Motore fisico: Box2D C++ (WebAssembly)». Se c'è scritto planck.js, manda il motivo indicato |
 
 ---
 

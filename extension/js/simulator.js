@@ -1,10 +1,10 @@
-/* Meowton — motore di simulazione (planck.js / Box2D) */
+/* Meowton — simulazione (usa il motore fisico scelto da engine.js: Box2D C++ in WebAssembly, oppure planck.js) */
 (function (N) {
   'use strict';
-  (N.MODULES = N.MODULES || {})['simulator.js'] = '0.6.2';   // controllato dalla Diagnostica
+  (N.MODULES = N.MODULES || {})['simulator.js'] = '0.7.0';   // controllato dalla Diagnostica
 
   var DEG = Math.PI / 180;
-  var V = function (x, y) { return planck.Vec2(x, y); };
+  var V = function (x, y) { return N.P.Vec2(x, y); };
 
   function gravityVector(g) {
     // Gravity Direction come in Newton: 0° = destra, 90° = basso (asse Y verso il basso come in After Effects)
@@ -25,14 +25,15 @@
       if (c.teleport) { info.portals[side] = c.destination || 'loop'; return; }   // il portale non è un ostacolo
       var len = c.infinite ? (horiz ? W : H) * 50 : (horiz ? W : H) / 2;          // semi-lunghezza
       var shape = horiz
-        ? planck.Box(len, T / 2, V(W / 2, side === 'bottom' ? H + T / 2 : -T / 2))
-        : planck.Box(T / 2, len, V(side === 'left' ? -T / 2 : W + T / 2, H / 2));
+        ? N.P.Box(len, T / 2, V(W / 2, side === 'bottom' ? H + T / 2 : -T / 2))
+        : N.P.Box(T / 2, len, V(side === 'left' ? -T / 2 : W + T / 2, H / 2));
       var f = walls.createFixture(shape, { friction: Math.max(0, +c.friction), restitution: Math.max(0, +c.bounciness),
         filterCategoryBits: N.WALL_BIT, filterMaskBits: 0xFFFF });
       f.setUserData({ wall: side, oneSided: !!c.oneSided });
     });
     // One-Sided Wall: il contatto vale solo per i corpi che sono già dentro la comp
-    world.on('pre-solve', function (contact) {
+    var anyOneSided = N.WALL_SIDES.some(function (sd) { return g.walls[sd] && ws[sd].oneSided && !ws[sd].teleport; });
+    if (anyOneSided) world.on('pre-solve', function (contact) {
       var fa = contact.getFixtureA(), fb = contact.getFixtureB(), wf = fa, other = fb;
       var ua = fa.getUserData(), ub = fb.getUserData();
       if (!(ua && ua.wall)) { if (!(ub && ub.wall)) return; wf = fb; other = fa; }
@@ -78,16 +79,16 @@
      quindi 50 → 0.001 m, cioè valore × 0.00002. */
   function applyTolerance(g) {
     var tol = g.collisionTolerance === undefined ? 50 : Math.max(0.5, +g.collisionTolerance);
-    planck.Settings.linearSlop = tol * 0.00002;
+    N.P.Settings.linearSlop = tol * 0.00002;
   }
 
   /* Forme di Box2D per la geometria del corpo: una sola, oppure una per ogni pezzo convesso (forme concave e aperte) */
   function makeShapes(geo, S) {
-    var poly = function (pts) { return planck.Polygon(pts.map(function (p) { return V(p[0] / S, p[1] / S); })); };
-    if (geo.kind === 'circle') return [planck.Circle(V(geo.cx / S, geo.cy / S), geo.r / S)];
+    var poly = function (pts) { return N.P.Polygon(pts.map(function (p) { return V(p[0] / S, p[1] / S); })); };
+    if (geo.kind === 'circle') return [N.P.Circle(V(geo.cx / S, geo.cy / S), geo.r / S)];
     if (geo.kind === 'poly') return [poly(geo.pts)];
     if (geo.kind === 'multi') return geo.parts.map(poly);
-    return [planck.Box(geo.hw / S, geo.hh / S, V(geo.cx / S, geo.cy / S), 0)];
+    return [N.P.Box(geo.hw / S, geo.hh / S, V(geo.cx / S, geo.cy / S), 0)];
   }
 
   /* Collision Group / Collide With (5 gruppi, come in Newton). I muri della comp collidono con tutti. */
@@ -142,7 +143,7 @@
         if (bodies.length > 10) {
           var px = x.body.getPosition();
           others.sort(function (u, v) {
-            return planck.Vec2.distance(px, u.body.getPosition()) - planck.Vec2.distance(px, v.body.getPosition());
+            return N.P.Vec2.distance(px, u.body.getPosition()) - N.P.Vec2.distance(px, v.body.getPosition());
           });
           others = others.slice(0, 4);
         }
@@ -150,7 +151,7 @@
           var key = Math.min(x.id, y.id) + '-' + Math.max(x.id, y.id);
           if (pairs[key]) return;
           pairs[key] = true;
-          world.createJoint(planck.DistanceJoint({ frequencyHz: +p.frequency, dampingRatio: +p.damping, collideConnected: p.collide !== false },
+          world.createJoint(N.P.DistanceJoint({ frequencyHz: +p.frequency, dampingRatio: +p.damping, collideConnected: p.collide !== false },
             x.body, y.body, x.body.getPosition(), y.body.getPosition()));
         });
       });
@@ -170,15 +171,15 @@
     switch (j.type) {
       case 'distance':
       case 'spring': {
-        var len = (j.type === 'spring' && +p.desiredLength > 0) ? +p.desiredLength / S : planck.Vec2.distance(startAnchors[0], startAnchors[1]) * (+p.lengthScale || 1);
+        var len = (j.type === 'spring' && +p.desiredLength > 0) ? +p.desiredLength / S : N.P.Vec2.distance(startAnchors[0], startAnchors[1]) * (+p.lengthScale || 1);
         var hz = j.type === 'spring' ? +p.frequency : +p.elasticity;
-        world.createJoint(planck.DistanceJoint({ frequencyHz: Math.max(0, hz), dampingRatio: +p.damping, length: Math.max(0.01, len), collideConnected: collide },
+        world.createJoint(N.P.DistanceJoint({ frequencyHz: Math.max(0, hz), dampingRatio: +p.damping, length: Math.max(0.01, len), collideConnected: collide },
           bA, bB, anchors[0], anchors[1]));
         break;
       }
       case 'pivot': {
         var useFriction = !p.enableMotor && +p.friction > 0;
-        world.createJoint(planck.RevoluteJoint({
+        world.createJoint(N.P.RevoluteJoint({
           enableLimit: !!p.enableLimit, lowerAngle: +p.lowerAngle * DEG, upperAngle: +p.upperAngle * DEG,
           enableMotor: !!p.enableMotor || useFriction,
           motorSpeed: useFriction ? 0 : +p.motorSpeed * DEG,
@@ -189,7 +190,7 @@
       }
       case 'piston': {
         var ax = V(Math.cos(p.axisAngle * DEG), Math.sin(p.axisAngle * DEG));
-        world.createJoint(planck.PrismaticJoint({
+        world.createJoint(N.P.PrismaticJoint({
           enableLimit: !!p.enableLimit, lowerTranslation: +p.lower / S, upperTranslation: +p.upper / S,
           enableMotor: !!p.enableMotor, motorSpeed: +p.motorSpeed / S, maxMotorForce: +p.maxMotorForce,
           collideConnected: collide
@@ -200,7 +201,7 @@
         var wx = V(Math.cos(p.axisAngle * DEG), Math.sin(p.axisAngle * DEG));
         // Box2D: il corpo A è il telaio, il corpo B è la ruota
         var chassis = j.b === null ? ctx.ground : bA, wheel = j.b === null ? bA : bB;
-        world.createJoint(planck.WheelJoint({
+        world.createJoint(N.P.WheelJoint({
           frequencyHz: +p.frequency, dampingRatio: +p.damping,
           enableMotor: !!p.enableMotor, motorSpeed: +p.motorSpeed * DEG, maxMotorTorque: +p.maxMotorTorque,
           collideConnected: collide
@@ -208,7 +209,7 @@
         break;
       }
       case 'weld': {
-        world.createJoint(planck.WeldJoint({ frequencyHz: Math.max(0, +p.flexibility), dampingRatio: +p.damping, collideConnected: collide },
+        world.createJoint(N.P.WeldJoint({ frequencyHz: Math.max(0, +p.flexibility), dampingRatio: +p.damping, collideConnected: collide },
           bA, bB, anchors[0]));
         break;
       }
@@ -219,7 +220,7 @@
   N.buildWorld = function (scene, samples) {
     var g = scene.globals, S = g.pxPerMeter;
     applyTolerance(g);
-    var world = planck.World({ gravity: gravityVector(g) });
+    var world = N.P.World({ gravity: gravityVector(g) });
     var wallInfo = addWalls(world, scene.comp, g);
 
     var ctx = { scene: scene, S: S, bodies: {}, ground: world.createBody({ type: 'static' }) };
@@ -276,7 +277,7 @@
         try { body.createFixture(shape, fixDef); polygons++; }
         catch (fe) { if (N.log) N.log('warn', 'forma', L.name + ': un pezzo della forma è troppo piccolo ed è stato ignorato'); }
       });
-      if (!body.getFixtureList()) body.createFixture(planck.Box(0.05, 0.05), fixDef);
+      if (!body.getFixtureList()) body.createFixture(N.P.Box(0.05, 0.05), fixDef);
 
       if (type === 'dynamic' && p.type !== 'aematic') {
         body.setLinearVelocity(V((+p.velX || 0) / S, (+p.velY || 0) / S));
@@ -316,7 +317,7 @@
           var q = pose(f), w = N.rotate(localAnchor, q.rot);
           return V((q.x + w[0]) / S, (q.y + w[1]) / S);
         };
-        var mj = world.createJoint(planck.MouseJoint({
+        var mj = world.createJoint(N.P.MouseJoint({
           maxForce: body.getMass() * 5000,
           frequencyHz: Math.max(0.1, +p.aemTension),
           dampingRatio: Math.max(0, +p.aemDamping)
@@ -601,6 +602,9 @@
    * { fps, startFrame, frameCount, bodies: { id: { layerIndex, x:Float32Array, y, rot } }, driven: { id: sample } }
    */
   N.simulate = function (scene, samples, onProgress) {
+    return N.engineReady.then(function () { return simulateNow(scene, samples, onProgress); });
+  };
+  function simulateNow(scene, samples, onProgress) {
     return new Promise(function (resolve, reject) {
       var g = scene.globals, S = g.pxPerMeter, fps = scene.comp.frameRate;
       var start = Math.round(g.startFrame), end = Math.round(g.endFrame);
@@ -639,7 +643,8 @@
 
       function capture(f) {
         var nc = 0;
-        for (var c = built.world.getContactList(); c; c = c.getNext()) if (c.isTouching()) nc++;
+        if (built.world.touchingCount) nc = built.world.touchingCount();
+        else for (var c = built.world.getContactList(); c; c = c.getNext()) if (c.isTouching()) nc++;
         rec.contacts[f] = nc;   // pannello Info: Contacts
         for (var i = 0; i < built.tracked.length; i++) {
           var t = built.tracked[i], p = t.body.getPosition(), r = rec.bodies[t.id];
@@ -712,7 +717,7 @@
         if (f < frameCount) setTimeout(chunk, 0); else { rec.contactFrames = built.contactBodies; resolve(rec); }
       })();
     });
-  };
+  }
 
   /* Prepara i dati per il bake in After Effects (un keyframe ogni bakeStep frame, l'ultimo sempre). */
   N.bakePayload = function (scene, rec) {

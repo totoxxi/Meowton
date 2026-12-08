@@ -5,7 +5,7 @@
  */
 
 var Meowton = Meowton || {};
-Meowton.VERSION = "0.6.2";   // deve coincidere con la versione del pannello (Diagnostica)
+Meowton.VERSION = "0.7.0";   // deve coincidere con la versione del pannello (Diagnostica)
 
 /* ---------- JSON minimale (ES3) ---------- */
 Meowton.toJSON = function (v) {

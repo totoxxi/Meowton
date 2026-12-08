@@ -26,7 +26,7 @@ if exist "%DEST%" (
 REM Junction: non richiede privilegi di amministratore
 mklink /J "%DEST%" "%SRC%"
 
-for %%V in (9 10 11 12 13) do (
+for %%V in (9 10 11 12 13 14) do (
   reg add "HKCU\Software\Adobe\CSXS.%%V" /v PlayerDebugMode /t REG_SZ /d 1 /f >nul
 )
 echo Modalita' debug CEP attivata.
