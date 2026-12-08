@@ -1,7 +1,7 @@
 # Meowton — Obiettivi e stato del lavoro
 
 Cosa deve fare Meowton, a che punto è ogni funzione e cosa manca per arrivare alla versione 1.0.
-Aggiornato alla versione **0.7.0** (8 dicembre 2026). Cosa è cambiato versione per versione è in `../CHANGELOG.md`.
+Aggiornato alla versione **0.7.1** (8 dicembre 2026). Cosa è cambiato versione per versione è in `../CHANGELOG.md`.
 
 ---
 

@@ -1,7 +1,7 @@
 /* Meowton — simulazione (usa il motore fisico scelto da engine.js: Box2D C++ in WebAssembly, oppure planck.js) */
 (function (N) {
   'use strict';
-  (N.MODULES = N.MODULES || {})['simulator.js'] = '0.7.0';   // controllato dalla Diagnostica
+  (N.MODULES = N.MODULES || {})['simulator.js'] = '0.7.1';   // controllato dalla Diagnostica
 
   var DEG = Math.PI / 180;
   var V = function (x, y) { return N.P.Vec2(x, y); };

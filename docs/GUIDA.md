@@ -1,6 +1,6 @@
 # Meowton — Guida d'uso
 
-Cosa fa Meowton oggi, versione **0.7.0**: interfaccia, funzioni, comandi e Diagnostica.
+Cosa fa Meowton oggi, versione **0.7.1**: interfaccia, funzioni, comandi e Diagnostica.
 Cosa deve ancora fare e cosa va confrontato con Newton 4 è in `OBIETTIVI.md`; le prove da fare a mano sono in `PROVE.md`.
 
 ## Indice
@@ -235,7 +235,7 @@ L'elenco completo è nel pannello: pulsante **?** oppure **Alt .**
 ## 5. Debug e Diagnostica
 - **Aprire la Diagnostica:** ☰ → Help → **Diagnostica…**. Se c'è un errore, si apre anche dal pulsante rosso ⚠.
 - **Cosa mostra:**
-  - **Versioni:** ogni file del pannello, `manifest.xml` e `host.jsx` con ✓ o ✕. Devono essere tutti 0.7.0. Se `host.jsx` è diverso, riavvia After Effects.
+  - **Versioni:** ogni file del pannello, `manifest.xml` e `host.jsx` con ✓ o ✕. Devono essere tutti 0.7.1. Se `host.jsx` è diverso, riavvia After Effects.
   - **Ambiente:** After Effects, sistema, **motore fisico attivo** («Box2D C++ (WebAssembly)» oppure «planck.js (JavaScript)», con il motivo se il C++ non è partito), progetto, comp attiva, scena caricata, ultima simulazione.
   - **Esegui autotest:** 16 prove del motore. Devono risultare tutte ✓.
     1. motore caricato (C++ o di riserva);

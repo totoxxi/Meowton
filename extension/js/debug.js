@@ -2,7 +2,7 @@
    Si carica per primo, così registra anche gli errori degli altri file. */
 (function (N) {
   'use strict';
-  (N.MODULES = N.MODULES || {})['debug.js'] = '0.7.0';   // controllato dalla Diagnostica
+  (N.MODULES = N.MODULES || {})['debug.js'] = '0.7.1';   // controllato dalla Diagnostica
 
   var LOG = [], MAX = 500, listeners = [];
   var enabled = false;

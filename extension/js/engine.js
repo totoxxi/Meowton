@@ -4,7 +4,7 @@
    N.P è il motore attivo; N.engineName dice quale: «Box2D C++ (WebAssembly)» oppure «planck.js (JavaScript)». */
 (function (N) {
   'use strict';
-  (N.MODULES = N.MODULES || {})['engine.js'] = '0.7.0';   // controllato dalla Diagnostica
+  (N.MODULES = N.MODULES || {})['engine.js'] = '0.7.1';   // controllato dalla Diagnostica
 
   N.P = window.planck;                  // motore di riserva (JavaScript), sempre pronto
   N.engineName = 'planck.js (JavaScript)';

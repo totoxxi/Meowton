@@ -10,6 +10,17 @@ Per ogni versione:
 
 ---
 
+## 0.7.1 — 8 dicembre 2026
+**Cambiato**
+- `README.md`: istruzioni per chi riceve la cartella o lo zip, con cosa fare quando Windows o macOS bloccano lo script di installazione, e l'installazione a mano su Windows.
+- Nessuna funzione cambiata rispetto alla 0.7.0.
+
+**Da sapere**
+- È la versione da dare al professore per le prove su Windows e su Mac: motore C++ compreso.
+
+**Prove**
+- Browser (Chrome): 16 autotest ✅ · After Effects su Mac: 🟡 · Windows: 🟡
+
 ## 0.7.0 — 8 dicembre 2026
 **Nuovo**
 - **Motore fisico in C++.** La simulazione gira su Box2D 2.4.1 compilato in WebAssembly, al posto di planck.js (JavaScript). Con la stessa scena la simulazione è circa 4,5 volte più veloce: 200 corpi per 250 frame in 0,26 s invece di 1,2 s, 600 corpi in 2,0 s invece di 9,0 s (misurato in Chrome, non ancora in After Effects).

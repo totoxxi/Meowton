@@ -1,7 +1,7 @@
 /* Meowton — interfaccia del pannello. Comandi, pannelli e scorciatoie seguono quelli di Newton. */
 (function (N) {
   'use strict';
-  (N.MODULES = N.MODULES || {})['main.js'] = '0.7.0';   // controllato dalla Diagnostica
+  (N.MODULES = N.MODULES || {})['main.js'] = '0.7.1';   // controllato dalla Diagnostica
 
   var $ = function (id) { return document.getElementById(id); };
   var IS_MAC = /Mac/i.test(navigator.platform || navigator.userAgent);

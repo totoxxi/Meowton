@@ -2,7 +2,7 @@
 
 <img src="extension/icons/meowton_icon_512.png" width="96" alt="Icona di Meowton: testa di gattino">
 
-Plugin di fisica 2D per After Effects, su macOS e Windows. **Versione 0.7.0.**
+Plugin di fisica 2D per After Effects, su macOS e Windows. **Versione 0.7.1.**
 
 Meowton riproduce **Newton 4** di Motion Boutique, con tutte le sue funzioni, e dopo la versione 1.0 ne aggiungerà di nuove. Il nome è Newton con il «meow» dei gattini: resta il legame con la fisica, e il gattino è l'icona.
 
@@ -46,10 +46,16 @@ L'installazione non copia i file: crea un collegamento alla cartella `extension`
 Il plugin non è firmato: lo script attiva la modalità debug di CEP, che serve per caricare le estensioni non firmate.
 
 ## Condividerlo
-Manda tutta la cartella `Meowton`. Chi la riceve:
-1. la mette dove vuole tenerla, per esempio in Documenti;
-2. lancia lo script di `install/`;
-3. segue `docs/PROVE.md` per provarlo.
+Manda lo zip della cartella `Meowton` (o la cartella intera). Chi la riceve:
+1. decomprime lo zip e mette la cartella `Meowton` dove vuole tenerla, per esempio in Documenti. Non va rinominata né spostata dopo l'installazione;
+2. chiude After Effects e lancia lo script di `install/`;
+3. riapre After Effects, apre **Finestra → Estensioni → Meowton** e segue `docs/PROVE.md` per provarlo.
+
+**Se il sistema blocca lo script** (succede quando la cartella arriva da internet o da un'email):
+- **Windows:** compare «Windows ha protetto il PC». Clic su **Ulteriori informazioni**, poi **Esegui comunque**. Lo script non chiede i permessi di amministratore. Se compare una finestra nera che chiede di premere un tasto, vuol dire che ha finito.
+- **Mac:** clic destro sul file → **Apri** → **Apri**. In alternativa: Impostazioni di Sistema → Privacy e sicurezza → **Apri comunque**. Se il file non si apre nemmeno così, da Terminale: `bash install/install_mac.command` (scrivi `bash `, trascina il file nella finestra e premi Invio).
+
+**Windows senza lo script:** se non si riesce a lanciare il `.bat`, copia la cartella `extension` in `%APPDATA%\Adobe\CEP\extensions\Meowton`, poi, in un Prompt dei comandi, attiva la modalità debug di CEP ripetendo questo comando per i numeri 11, 12, 13 e 14: `reg add HKCU\Software\Adobe\CSXS.12 /v PlayerDebugMode /t REG_SZ /d 1 /f`.
 
 ## Il motore fisico
 La simulazione usa **Box2D 2.4.1 scritto in C++ e compilato in WebAssembly**, lo stesso tipo di motore di Newton. È un solo file, `extension/js/lib/meowton_engine.js`, uguale su Mac e Windows: non serve nessuna installazione in più. Se il file non si carica, Meowton usa planck.js e la Diagnostica lo segnala.
@@ -61,7 +67,7 @@ Meowton usa tre numeri, **A.B.C** (il sistema si chiama «versionamento semantic
 
 | Numero | Quando cambia | Esempio |
 |---|---|---|
-| **C**, il terzo | Correzioni e piccoli ritocchi, nessuna funzione nuova | 0.7.0 → 0.7.1 |
+| **C**, il terzo | Correzioni e piccoli ritocchi, nessuna funzione nuova | 0.7.1 → 0.7.2 |
 | **B**, quello centrale | Funzioni nuove. Il terzo torna a 0 | 0.7.1 → 0.8.0 |
 | **A**, il primo | Cambi grandi. Il secondo e il terzo tornano a 0 | 0.9.3 → 1.0.0 |
 

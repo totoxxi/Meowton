@@ -1,7 +1,7 @@
 /* Meowton — ponte tra il pannello e After Effects (ExtendScript) */
 (function (N) {
   'use strict';
-  (N.MODULES = N.MODULES || {})['bridge.js'] = '0.7.0';   // controllato dalla Diagnostica
+  (N.MODULES = N.MODULES || {})['bridge.js'] = '0.7.1';   // controllato dalla Diagnostica
 
   var cs = (typeof CSInterface !== 'undefined' && window.__adobe_cep__) ? new CSInterface() : null;
 

@@ -1,6 +1,6 @@
 # Meowton — Prove manuali
 
-Checklist per provare Meowton 0.7.0 in After Effects, da fare dopo ogni versione nuova. Come si usano le funzioni è spiegato in `GUIDA.md`.
+Checklist per provare Meowton 0.7.1 in After Effects, da fare dopo ogni versione nuova. Come si usano le funzioni è spiegato in `GUIDA.md`.
 
 Chiunque può seguirla, senza conoscere il codice. Ogni prova dice cosa fare e cosa deve succedere. Segna ✓ se va e ✕ se non va; per ogni ✕ annota cosa è successo e salva il report della Diagnostica (ultima sezione).
 
@@ -13,7 +13,7 @@ Chiunque può seguirla, senza conoscere il codice. Ogni prova dice cosa fare e c
 ### A. Installazione e Diagnostica
 | # | Cosa fare | Cosa deve succedere |
 |---|---|---|
-| A1 | ☰ → Help → Diagnostica… | Sezione Versioni: tutte le righe 0.7.0 con ✓, `host.jsx` compreso |
+| A1 | ☰ → Help → Diagnostica… | Sezione Versioni: tutte le righe 0.7.1 con ✓, `host.jsx` compreso |
 | A2 | Esegui autotest | 16 prove ✓ (la seconda dice il motore: «Box2D C++ (WebAssembly)») |
 | A3 | Guarda la sezione Ambiente | Compaiono la versione di After Effects, il sistema, il nome del progetto e **Motore fisico: Box2D C++ (WebAssembly)**. Se c'è scritto planck.js, copia il motivo che compare e mandalo |
 | A4 | Chiudi la Diagnostica | Il pulsante rosso ⚠ non c'è (nessun errore) |

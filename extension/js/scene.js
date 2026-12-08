@@ -2,8 +2,8 @@
 (function (N) {
   'use strict';
 
-  N.VERSION = '0.7.0';
-  (N.MODULES = N.MODULES || {})['scene.js'] = '0.7.0';   // controllato dalla Diagnostica
+  N.VERSION = '0.7.1';
+  (N.MODULES = N.MODULES || {})['scene.js'] = '0.7.1';   // controllato dalla Diagnostica
 
   N.WALL_SIDES = ['bottom', 'top', 'left', 'right'];
   N.defaultWallSettings = function () {
